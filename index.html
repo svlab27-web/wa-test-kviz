@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка кнопки WhatsApp в мини-приложении</title>
+<meta property="og:title" content="Проверка кнопки WhatsApp в мини-приложении">
+<meta property="og:description" content="Тест для квиза №1: открывается ли WhatsApp из Telegram">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:18px;background:#f6f5f2;color:#1f1f24;line-height:1.45}
+h1{font-size:20px;margin:0 0 6px}
+p{margin:0 0 12px;font-size:15px}
+.info{background:#fff;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+label{display:block;font-size:14px;margin-bottom:4px}
+input{width:100%;box-sizing:border-box;font-size:17px;padding:10px;border:1px solid #ccc;border-radius:8px;margin-bottom:14px}
+button,a.btn{display:block;width:100%;box-sizing:border-box;text-align:center;font-size:16px;padding:13px;border:0;border-radius:10px;margin-bottom:6px;text-decoration:none;cursor:pointer}
+.main{background:#25d366;color:#fff;font-weight:600}
+.alt{background:#e4e6ec;color:#1f1f24}
+.hint{font-size:13px;color:#666;margin:0 0 14px}
+#log{background:#fff;border-radius:10px;padding:10px 12px;font-size:13px;white-space:pre-wrap;min-height:40px}
+</style>
+</head>
+<body>
+<h1>Проверка кнопки WhatsApp</h1>
+<p>Откройте эту страницу кнопкой меню в боте, впишите номер с WhatsApp и нажмите кнопки по очереди. После каждой вернитесь в Telegram.</p>
+<div class="info" id="info">Определяю, где открыта страница…</div>
+
+<label for="num">Номер WhatsApp, только цифры (например, 77001234567)</label>
+<input id="num" inputmode="numeric" placeholder="77001234567">
+
+<button class="main" id="b1">1. Как в подсказке: openLink</button>
+<p class="hint">Так кнопку сделает Claude по новой фразе из «Не получается». Ждём: открылся WhatsApp или страница «Перейти в чат».</p>
+
+<a class="btn alt" id="b2" href="#" target="_blank" rel="noopener">2. Обычная ссылка</a>
+<p class="hint">Так Claude часто делает без подсказки. Для сравнения.</p>
+
+<button class="alt" id="b3">3. Переход в этом же окне</button>
+<p class="hint">Тоже для сравнения: страница уходит на wa.me.</p>
+
+<p><b>Что произошло</b></p>
+<div id="log"></div>
+
+<script>
+var tg = window.Telegram && window.Telegram.WebApp;
+var inTg = !!(tg && tg.initData);
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+document.getElementById('info').textContent = inTg
+  ? 'Открыто в Telegram как мини-приложение. Платформа: ' + tg.platform + ', версия: ' + tg.version
+  : 'Открыто НЕ как мини-приложение (браузер или ссылка в чате). Для проверки откройте кнопкой меню в боте.';
+
+function log(t){ var l=document.getElementById('log'); l.textContent = new Date().toLocaleTimeString() + '  ' + t + '\n' + l.textContent; }
+function url(){
+  var n = document.getElementById('num').value.replace(/\D/g,'');
+  if (!n) { alert('Впишите номер цифрами'); return null; }
+  return 'https://wa.me/' + n + '?text=' + encodeURIComponent('КВИЗ');
+}
+document.getElementById('b1').onclick = function(){
+  var u = url(); if (!u) return;
+  try {
+    if (inTg) { tg.openLink(u); log('1: вызван openLink ' + u); }
+    else { window.open(u, '_blank'); log('1: не в Telegram, открыла новую вкладку'); }
+  } catch (e) { log('1: ошибка ' + e.message); }
+};
+document.getElementById('b2').onclick = function(ev){
+  var u = url(); if (!u) { ev.preventDefault(); return; }
+  this.href = u; log('2: обычная ссылка ' + u);
+};
+document.getElementById('b3').onclick = function(){
+  var u = url(); if (!u) return;
+  log('3: переход в этом окне');
+  location.href = u;
+};
+</script>
+</body>
+</html>
